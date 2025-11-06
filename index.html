@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sprint Week Leaderboard 🏆</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #ffffff;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: bold;
+            letter-spacing: -1px;
+            margin-bottom: 10px;
+        }
+
+        .logo span {
+            color: #3DD598;
+        }
+
+        .title {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #3DD598 0%, #FDB913 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 20px;
+            color: #999;
+            margin-bottom: 5px;
+        }
+
+        .last-update {
+            font-size: 14px;
+            color: #666;
+            font-style: italic;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: fadeIn 1s ease-out;
+        }
+
+        .section-title {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title .emoji {
+            font-size: 36px;
+        }
+
+        .leaderboard-item {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            animation: slideIn 0.5s ease-out backwards;
+        }
+
+        .leaderboard-item:hover {
+            transform: translateX(10px);
+            border-color: #3DD598;
+            background: rgba(61, 213, 152, 0.15);
+        }
+
+        .rank {
+            font-size: 32px;
+            font-weight: bold;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .rank.first {
+            color: #FDB913;
+            font-size: 40px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .rank.second {
+            color: #C0C0C0;
+        }
+
+        .rank.third {
+            color: #CD7F32;
+        }
+
+        .player-info {
+            flex: 1;
+        }
+
+        .player-name {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .team-name {
+            font-size: 14px;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .score {
+            font-size: 36px;
+            font-weight: bold;
+            color: #3DD598;
+            min-width: 80px;
+            text-align: right;
+        }
+
+        .score-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .team-item {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 15px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            animation: slideIn 0.5s ease-out backwards;
+        }
+
+        .team-item:hover {
+            transform: scale(1.02);
+            border-color: #FDB913;
+            background: rgba(253, 185, 19, 0.15);
+        }
+
+        .team-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .team-name-large {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .team-score {
+            font-size: 40px;
+            font-weight: bold;
+            color: #FDB913;
+        }
+
+        .team-progress {
+            width: 100%;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .team-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #3DD598 0%, #FDB913 100%);
+            border-radius: 10px;
+            transition: width 1s ease-out;
+            animation: progressGrow 1.5s ease-out;
+        }
+
+        .team-members {
+            font-size: 14px;
+            color: #999;
+            margin-top: 10px;
+        }
+
+        .confetti {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 20px;
+            color: #999;
+        }
+
+        .error {
+            background: rgba(255, 59, 48, 0.2);
+            border: 2px solid #ff3b30;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px;
+            text-align: center;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        @keyframes progressGrow {
+            from {
+                width: 0;
+            }
+        }
+
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .title {
+                font-size: 32px;
+            }
+            .section-title {
+                font-size: 24px;
+            }
+            .leaderboard-item {
+                padding: 15px;
+            }
+            .player-name {
+                font-size: 18px;
+            }
+            .score {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">COMPLY<span>ADVANTAGE</span></div>
+        <div class="title">🏆 Sprint Week Leaderboard 🏆</div>
+        <div class="subtitle">Live Rankings</div>
+        <div class="last-update" id="lastUpdate">Loading...</div>
+    </div>
+
+    <div id="content">
+        <div class="loading">🔄 Loading leaderboard data...</div>
+    </div>
+
+    <script>
+        // Configuration
+        const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQHybsAUfZfRwqKI4BYoMeQv1IIqEyspXzAXHnwcerhX-SDVHEmieyi_fTEaj796X4x2cB5WzyOFuH1/pub?output=csv';
+        const REFRESH_INTERVAL = 30000; // 30 seconds
+
+        let previousLeader = null;
+
+        async function fetchLeaderboardData() {
+            try {
+                const response = await fetch(SHEET_CSV_URL);
+                const csvText = await response.text();
+                return parseCSV(csvText);
+            } catch (error) {
+                console.error('Error fetching data:', error);
+                throw error;
+            }
+        }
+
+        function parseCSV(csv) {
+            const lines = csv.split('\n').filter(line => line.trim());
+            const players = [];
+            let currentTeam = '';
+
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (!line) continue;
+
+                const columns = line.split(',').map(col => col.trim().replace(/^"|"$/g, ''));
+                
+                // Check if this is a team header (first column has content, second is name)
+                if (columns[0] && columns[1] && !isNaN(parseFloat(columns[2] || '0'))) {
+                    // This could be a team name or a player with points
+                    if (columns[2]) {
+                        // Has points, so it's a player
+                        const name = columns[1];
+                        const points = parseFloat(columns[2]) || 0;
+                        players.push({
+                            name: name,
+                            team: currentTeam,
+                            points: points
+                        });
+                    } else {
+                        // No points in third column, might be team header
+                        currentTeam = columns[0];
+                    }
+                } else if (columns[0] && !columns[1]) {
+                    // Team name only in first column
+                    currentTeam = columns[0];
+                } else if (!columns[0] && columns[1]) {
+                    // Player name in second column
+                    const name = columns[1];
+                    const points = parseFloat(columns[2]) || 0;
+                    players.push({
+                        name: name,
+                        team: currentTeam,
+                        points: points
+                    });
+                }
+            }
+
+            return players;
+        }
+
+        function calculateTeamScores(players) {
+            const teams = {};
+            
+            players.forEach(player => {
+                if (!teams[player.team]) {
+                    teams[player.team] = {
+                        name: player.team,
+                        score: 0,
+                        members: []
+                    };
+                }
+                teams[player.team].score += player.points;
+                teams[player.team].members.push(player.name);
+            });
+
+            return Object.values(teams).sort((a, b) => b.score - a.score);
+        }
+
+        function renderLeaderboard(players, teams) {
+            const sortedPlayers = [...players].sort((a, b) => b.points - a.points);
+            const maxTeamScore = Math.max(...teams.map(t => t.score), 1);
+
+            // Check for new leader
+            if (sortedPlayers.length > 0 && previousLeader !== sortedPlayers[0].name) {
+                if (previousLeader !== null) {
+                    createConfetti();
+                }
+                previousLeader = sortedPlayers[0].name;
+            }
+
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="container">
+                    <div class="section">
+                        <div class="section-title">
+                            <span class="emoji">👤</span>
+                            <span>Individual Rankings</span>
+                        </div>
+                        ${sortedPlayers.map((player, index) => `
+                            <div class="leaderboard-item" style="animation-delay: ${index * 0.1}s">
+                                <div class="rank ${index === 0 ? 'first' : index === 1 ? 'second' : index === 2 ? 'third' : ''}">
+                                    ${index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `#${index + 1}`}
+                                </div>
+                                <div class="player-info">
+                                    <div class="player-name">${player.name}</div>
+                                    <div class="team-name">${player.team}</div>
+                                </div>
+                                <div class="score">
+                                    ${player.points}
+                                    <div class="score-label">points</div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title">
+                            <span class="emoji">👥</span>
+                            <span>Team Rankings</span>
+                        </div>
+                        ${teams.map((team, index) => `
+                            <div class="team-item" style="animation-delay: ${index * 0.1}s">
+                                <div class="team-header">
+                                    <div>
+                                        <div class="team-name-large">
+                                            ${index === 0 ? '👑 ' : ''}${team.name}
+                                        </div>
+                                        <div class="team-members">${team.members.length} members</div>
+                                    </div>
+                                    <div class="team-score">${team.score}</div>
+                                </div>
+                                <div class="team-progress">
+                                    <div class="team-progress-bar" style="width: ${(team.score / maxTeamScore) * 100}%"></div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('lastUpdate').textContent = `Last updated: ${new Date().toLocaleTimeString()}`;
+        }
+
+        function createConfetti() {
+            const confettiCount = 50;
+            const confettiContainer = document.createElement('div');
+            confettiContainer.className = 'confetti';
+            document.body.appendChild(confettiContainer);
+
+            for (let i = 0; i < confettiCount; i++) {
+                const confetti = document.createElement('div');
+                const colors = ['#3DD598', '#FDB913', '#FF6B6B', '#4ECDC4', '#95E1D3'];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                
+                confetti.style.position = 'absolute';
+                confetti.style.width = '10px';
+                confetti.style.height = '10px';
+                confetti.style.backgroundColor = color;
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.top = '-10px';
+                confetti.style.borderRadius = '50%';
+                confetti.style.animation = `fall ${2 + Math.random() * 3}s linear`;
+                
+                confettiContainer.appendChild(confetti);
+            }
+
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes fall {
+                    to {
+                        transform: translateY(100vh) rotate(360deg);
+                        opacity: 0;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+
+            setTimeout(() => {
+                confettiContainer.remove();
+            }, 5000);
+        }
+
+        async function updateLeaderboard() {
+            try {
+                const players = await fetchLeaderboardData();
+                const teams = calculateTeamScores(players);
+                renderLeaderboard(players, teams);
+            } catch (error) {
+                document.getElementById('content').innerHTML = `
+                    <div class="error">
+                        <h2>⚠️ Error Loading Data</h2>
+                        <p>Could not fetch leaderboard data. Please make sure:</p>
+                        <ul style="list-style: none; padding: 0; margin-top: 15px;">
+                            <li>✓ Your Google Sheet is published to the web</li>
+                            <li>✓ The sheet has columns: Team | Name | Points</li>
+                            <li>✓ You have an internet connection</li>
+                        </ul>
+                        <p style="margin-top: 15px;">Retrying in 30 seconds...</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Initial load
+        updateLeaderboard();
+
+        // Auto-refresh
+        setInterval(updateLeaderboard, REFRESH_INTERVAL);
+
+        // Refresh on visibility change
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                updateLeaderboard();
+            }
+        });
+    </script>
+</body>
+</html>
